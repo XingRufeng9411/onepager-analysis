@@ -1,11 +1,15 @@
 {
   "ok": true,
   "service": "onepager-pages-static",
-  "snapshot_at": "2026-12-30T09:14:17+08:00",
-  "snapshot_display": "2026-12-30 09:14",
-  "reports": 6,
+  "snapshot_at": "2026-12-30T09:18:48+08:00",
+  "snapshot_display": "2026-12-30 09:18",
+  "reports": 16,
   "groups": [
-    "A股"
+    "A股",
+    "期货",
+    "可转债",
+    "中国香港",
+    "美股"
   ],
-  "reports_sha256": "4319547bf8946e550c29e33758c4c85cdb8346cdc835fb14676597091089298f"
+  "reports_sha256": "aef2fdbd8e790067dda21a680b292865a1d791f14df054121dc060990663cb4d"
 }
