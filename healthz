@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "service": "onepager-pages-static",
+  "snapshot_at": "2026-12-30T09:14:17+08:00",
+  "snapshot_display": "2026-12-30 09:14",
+  "reports": 6,
+  "groups": [
+    "A股"
+  ],
+  "reports_sha256": "4319547bf8946e550c29e33758c4c85cdb8346cdc835fb14676597091089298f"
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="theme-color" content="#F5F5F7">
+<script>
+  (function () {
+    var key = 'onepager.theme.v1';
+    var mode = 'auto';
+    try { mode = localStorage.getItem(key) || 'auto'; } catch (e) {}
+    if (mode !== 'light' && mode !== 'dark') mode = 'auto';
+    var dark = mode === 'dark' ||
+      (mode === 'auto' && window.matchMedia &&
+       window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var root = document.documentElement;
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.setAttribute('data-theme-mode', mode);
+  })();
+</script>
+<title>一页纸分析台 · 个股 / 期货 / 可转债</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="static/favicon.ico" sizes="any">
+<link rel="icon" href="static/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="bar-inner">
+    <button type="button" class="brand" id="home" title="回到初始页" aria-label="回到初始页">
+      <span class="mark" aria-hidden="true"><i>一</i></span>
+      <span class="brand-copy">
+        <span class="brand-t">一页纸分析台</span>
+        <span class="brand-s">股票 · 期货 · 可转债 · 基本面 / 技术面 / 资金面</span>
+      </span>
+    </button>
+
+    <form class="search" id="search" role="search" autocomplete="off">
+      <div class="search-field" id="search-field">
+        <svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M13.4 13.4L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input id="q" type="text" placeholder="搜索已收录标的（如 红枣、沪铜、贵州茅台）"
+               spellcheck="false" autocomplete="off" role="combobox" aria-autocomplete="list"
+               aria-label="股票、期货或可转债名称或代码" aria-controls="sug" aria-expanded="false">
+        <button type="button" class="search-clear" id="q-clear" aria-label="清空输入" tabindex="-1" hidden>&times;</button>
+        <kbd class="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
+      </div>
+      <button type="submit" id="go">分析</button>
+      <div class="sug" id="sug" role="listbox" aria-label="查询建议"></div>
+    </form>
+
+    <div class="theme-seg" id="theme-seg" role="group" aria-label="页面主题">
+      <button type="button" class="seg-btn" data-mode="auto" aria-pressed="true" title="主题：跟随系统" aria-label="主题跟随系统">
+        <span class="seg-ico" aria-hidden="true"></span><span class="seg-label">自动</span>
+      </button>
+      <button type="button" class="seg-btn" data-mode="light" aria-pressed="false" title="浅色主题" aria-label="浅色主题">
+        <span class="seg-ico" aria-hidden="true"></span><span class="seg-label">浅色</span>
+      </button>
+      <button type="button" class="seg-btn" data-mode="dark" aria-pressed="false" title="深色主题" aria-label="深色主题">
+        <span class="seg-ico" aria-hidden="true"></span><span class="seg-label">深色</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<main class="wrap">
+    <div class="static-banner"><span class="static-badge">GitHub Pages 静态快照</span>已收录 <b>6</b> 个精选标的 · 数据快照 <b>2026-12-30 09:14</b><br>本页只读、无需登录：搜索已收录标的即可打开报告；未收录标的不会在此页实时生成。完整全市场搜索与实时分析请在运行中的本机实时版使用。</div>
+  <div class="quick" id="quick">
+    <span class="quick-t">已收录标的：</span>
+    <button data-q="贵州茅台">贵州茅台</button>
+    <button data-q="宁德时代">宁德时代</button>
+    <button data-q="沪铜">沪铜</button>
+    <button data-q="螺纹钢">螺纹钢</button>
+    <button data-q="rb2601">rb2601</button>
+    <button data-q="IF">IF</button>
+    <button data-q="立讯转债">立讯转债</button>
+    <button data-q="USCL">WTI原油</button>
+    <button data-q="USES">标普500</button>
+    <button data-q="7203">丰田汽车</button>
+    <button data-q="SAP.DE">SAP</button>
+    <button type="button" id="copy-link" class="copy-link" title="复制当前报告链接">复制链接</button>
+  </div>
+
+  <div class="recent" id="recent" hidden>
+    <span class="quick-t">最近查询：</span>
+    <div class="recent-items" id="recent-items"></div>
+  </div>
+
+  <nav class="toc" id="toc" aria-label="报告章节" hidden>
+    <div class="toc-inner" id="toc-inner"></div>
+  </nav>
+
+  <section id="stage" aria-busy="false">
+    <div class="placeholder" id="placeholder">
+      <p class="ph-eyebrow">One-Page Research</p>
+      <h2 class="ph-title">一页纸，看清一只标的。</h2>
+      <p class="ph-sub">GitHub Pages 静态快照版：已收录 6 个精选标的的一页纸报告。搜索已收录名称或代码即可查看；全市场实时分析请使用本地实时版。</p>
+      <div class="ph-grid">
+        <div class="ph-card">
+          <span class="ph-ico" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 14.5l4-4.2 3 2.8 5.5-6.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <h3>股票</h3>
+          <p>支持沪深 A 股、北交所、中国香港、美股。输入 6 位代码、5 位港股代码或中文简称。</p>
+          <p class="ph-i">基本面：业绩 · 一致预期 · 目标市值<br>技术面：周线定方向 → 日线找买点<br>资金面：主力净额 · 筹码结构</p>
+        </div>
+        <div class="ph-card">
+          <span class="ph-ico" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.8l7 4-7 4-7-4 7-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 10.2l7 4 7-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13.6l7 4 7-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>期货</h3>
+          <p>覆盖国内商品期货与金融期货（含股指、国债）。输入品种代码、中文名或具体合约。</p>
+          <p class="ph-i">基本面：期限结构 · 现货基差 · 供需两端<br>技术面：周线定势 → 日线择时<br>资金面：前20席位净持仓 · 重点席位行为</p>
+        </div>
+        <div class="ph-card">
+          <span class="ph-ico" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 10.2V4h6.2l7.3 7.3-6.2 6.2L3 10.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>
+          </span>
+          <h3>可转债</h3>
+          <p>覆盖沪深全部可转债（110/111/113/118/123/127/128 开头）。输入 6 位代码或「XX转债」简称。</p>
+          <p class="ph-i">基本面：债性（纯债价值 · YTM）· 股性（转股溢价率 · 双低）· 条款与触发 · 正股<br>技术面：转债周线定方向 → 日线找买点（正股交叉验证）<br>资金面：转债量能 · 正股资金流</p>
+        </div>
+      </div>
+      <p class="ph-note">技术面框架：KDJ 默认参数 (9,3,3)，周线定方向、日线找买点，红涨绿跌。静态版仅包含已生成的精选报告。</p>
+    </div>
+
+    <div class="loading" id="loading" role="status" aria-live="polite" hidden>
+      <div class="loading-head">
+        <div class="spinner"></div>
+        <div>
+          <div id="loading-text">正在抓取公开行情与财务数据…</div>
+          <div class="loading-sub">首次查询需 3–8 秒，之后同标的命中缓存会快很多</div>
+        </div>
+      </div>
+      <div class="skeleton" aria-hidden="true">
+        <div class="sk-line w40"></div>
+        <div class="sk-line w70"></div>
+        <div class="sk-row">
+          <div class="sk-block"></div>
+          <div class="sk-block"></div>
+          <div class="sk-block"></div>
+        </div>
+        <div class="sk-block tall"></div>
+      </div>
+    </div>
+
+    <div class="error" id="error" role="alert" hidden></div>
+
+    <article id="rpt" hidden></article>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>数据源：Wind · 东方财富 · 新浪财经 · 腾讯财经</span>
+  <span class="sep">·</span>
+  <span>GitHub Pages 静态快照 · 仅供个人研究参考，不构成投资建议</span>
+</footer>
+
+<button type="button" class="to-top" id="to-top" aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M10 15.5V5M10 5l-4.5 4.5M10 5l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script src="reports-data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
